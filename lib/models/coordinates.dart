@@ -1,0 +1,15 @@
+const coordinates = <String, ({double lat, double lon})>{
+  'sf': (lat: 37.77, lon: -122.42),
+  'nyc': (lat: 40.71, lon: -74.01),
+  'ldn': (lat: 51.51, lon: -0.13),
+  'tor': (lat: 43.65, lon: -79.38),
+  'ott': (lat: 45.42, lon: -75.69),
+  'mtl': (lat: 45.50, lon: -73.57),
+  'van': (lat: 49.28, lon: -123.12),
+  'alg': (lat: 36.75, lon: 3.06),
+  'par': (lat: 48.86, lon: 2.35),
+  'sj': (lat: 37.34, lon: -121.89),
+  'sd': (lat: 32.72, lon: -117.16),
+  'tok': (lat: 35.68, lon: 139.69),
+  'syd': (lat: -33.87, lon: 151.21),
+};
