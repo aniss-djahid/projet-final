@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../models/city_book.dart';
 import '../models/city_weather.dart';
 import '../models/weather_settings.dart';
+import '../widgets/edit_favorite.dart';
+
 import 'favorites_screen.dart';
 import 'home_screen.dart';
 import 'search_screen.dart';
@@ -11,12 +13,14 @@ import 'settings_screen.dart';
 
 class NavigationScreen extends StatefulWidget {
   const NavigationScreen({super.key});
+
   @override
   State<NavigationScreen> createState() => _NavigationScreenState();
 }
 
 class _NavigationScreenState extends State<NavigationScreen> {
   int selectedIndex = 0;
+
   final settings = WeatherSettings();
   final book = CityBook();
 
@@ -28,7 +32,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
   void selectTab(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => selectedIndex = index);
+
+    setState(() {
+      selectedIndex = index;
+    });
   }
 
   void selectCity(CityWeather city) {
@@ -42,18 +49,39 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final city = await Navigator.push<CityWeather>(
       context,
       MaterialPageRoute(
-        builder: (_) => SearchScreen(book: book, settings: settings),
+        builder: (_) => SearchScreen(
+          book: book,
+          settings: settings,
+        ),
       ),
     );
+
     if (!mounted || city == null) return;
+
     setState(() {
       book.add(city);
       book.selectedId = city.id;
     });
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(city.name + ' added to Locations')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${city.name} added to Locations'),
+      ),
+    );
+  }
+
+  Future<void> editCity(CityWeather city) async {
+    final result = await editFavorite(context, city);
+
+    if (!mounted || result == null) return;
+
+    setState(() {
+      if (result.isEmpty) {
+        book.remove(city.id);
+      } else {
+        book.rename(city.id, result);
+      }
+    });
   }
 
   @override
@@ -64,10 +92,21 @@ class _NavigationScreenState extends State<NavigationScreen> {
         final night =
             settings.appearance == ThemeMode.dark ||
             (settings.appearance == ThemeMode.system &&
-                MediaQuery.platformBrightnessOf(context) == Brightness.dark);
-        final base = night ? const Color(0xff0b1b30) : const Color(0xff19394f);
-        final top = night ? const Color(0xff172a49) : const Color(0xff2c526e);
-        final mid = night ? const Color(0xff223957) : const Color(0xff406b84);
+                MediaQuery.platformBrightnessOf(context) ==
+                    Brightness.dark);
+
+        final base = night
+            ? const Color(0xff0b1b30)
+            : const Color(0xff19394f);
+
+        final top = night
+            ? const Color(0xff172a49)
+            : const Color(0xff2c526e);
+
+        final mid = night
+            ? const Color(0xff223957)
+            : const Color(0xff406b84);
+
         return Scaffold(
           backgroundColor: base,
           body: DecoratedBox(
@@ -88,20 +127,23 @@ class _NavigationScreenState extends State<NavigationScreen> {
                     index: selectedIndex,
                     children: [
                       HomeScreen(
-                        key: ValueKey('home-' + book.selected.id),
+                        key: ValueKey('home-${book.selected.id}'),
                         settings: settings,
                         city: book.selected,
                       ),
+
                       SettingsScreen(
                         settings: settings,
                         onClose: () => selectTab(0),
                       ),
+
                       FavoritesScreen(
                         cities: book.cities,
                         selected: book.selected,
                         settings: settings,
                         onSelect: selectCity,
                         onAdd: addCity,
+                        onEdit: editCity,
                       ),
                     ],
                   ),
@@ -109,6 +151,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
               ),
             ),
           ),
+
           bottomNavigationBar: Center(
             heightFactor: 1,
             child: SizedBox(

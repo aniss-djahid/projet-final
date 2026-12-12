@@ -11,14 +11,17 @@ class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({
     super.key,
     required this.onAdd,
+    required this.onEdit,
     required this.cities,
     required this.selected,
     required this.settings,
     required this.onSelect,
   });
+
   final List<CityWeather> cities;
   final CityWeather selected;
   final VoidCallback onAdd;
+  final ValueChanged<CityWeather> onEdit;
   final WeatherSettings settings;
   final ValueChanged<CityWeather> onSelect;
 
@@ -36,23 +39,28 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     super.dispose();
   }
 
-  // On trie une copie pour conserver l'ordre des favoris.
   List<CityWeather> get results {
     final query = search.text.trim().toLowerCase();
+
     final cities = widget.cities.where((city) {
       return city.name.toLowerCase().contains(query) ||
           city.region.toLowerCase().contains(query);
     }).toList();
+
     switch (order) {
       case CityOrder.saved:
         break;
+
       case CityOrder.alphabetical:
         cities.sort((a, b) => a.name.compareTo(b.name));
+
       case CityOrder.warmest:
         cities.sort((a, b) => b.temperature.compareTo(a.temperature));
+
       case CityOrder.coldest:
         cities.sort((a, b) => a.temperature.compareTo(b.temperature));
     }
+
     return cities;
   }
 
@@ -67,36 +75,57 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     final visible = results;
-    const muted = TextStyle(color: Colors.white70, fontSize: 13);
+
+    const muted = TextStyle(
+      color: Colors.white70,
+      fontSize: 13,
+    );
+
     const gold = Color(0xFFFFD298);
+
     return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      keyboardDismissBehavior:
+          ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.blur_on, color: Colors.white, size: 20),
+              const Icon(
+                Icons.blur_on,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 7),
               const Text(
                 'AER',
-                style: TextStyle(color: Colors.white, letterSpacing: 1.4),
+                style: TextStyle(
+                  color: Colors.white,
+                  letterSpacing: 1.4,
+                ),
               ),
               const Spacer(),
+
               IconButton(
                 tooltip: 'Add city',
-                icon: const Icon(Icons.add_circle_outline, color: gold),
+                icon: const Icon(
+                  Icons.add_circle_outline,
+                  color: gold,
+                ),
                 onPressed: () {
                   FocusScope.of(context).unfocus();
                   clearFilter();
                   widget.onAdd();
                 },
               ),
+
               PopupMenuButton<CityOrder>(
                 tooltip: 'Sort cities',
                 initialValue: order,
-                onSelected: (value) => setState(() => order = value),
+                onSelected: (value) {
+                  setState(() => order = value);
+                },
                 itemBuilder: (_) => const [
                   PopupMenuItem(
                     value: CityOrder.saved,
@@ -121,13 +150,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   child: Icon(
                     CupertinoIcons.arrow_up_arrow_down,
                     size: 18,
-                    color: order == CityOrder.saved ? Colors.white : gold,
+                    color: order == CityOrder.saved
+                        ? Colors.white
+                        : gold,
                   ),
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 16),
+
           const Text(
             'YOUR PLACES, AT A GLANCE',
             style: TextStyle(
@@ -137,6 +170,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               letterSpacing: 1.1,
             ),
           ),
+
           const Text(
             'Locations',
             style: TextStyle(
@@ -145,16 +179,23 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               fontSize: 38,
             ),
           ),
+
           const SizedBox(height: 16),
+
           TextField(
             controller: search,
-            style: const TextStyle(color: Colors.white, fontSize: 15),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+            ),
             cursorColor: gold,
             decoration: InputDecoration(
               filled: true,
               fillColor: Colors.white10,
               hintText: 'Filter saved cities',
-              hintStyle: const TextStyle(color: Colors.white70),
+              hintStyle: const TextStyle(
+                color: Colors.white70,
+              ),
               prefixIcon: const Icon(
                 CupertinoIcons.search,
                 color: Colors.white70,
@@ -184,10 +225,15 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) {
               final matching = results;
-              if (matching.length == 1) openCity(matching.first);
+
+              if (matching.length == 1) {
+                openCity(matching.first);
+              }
             },
           ),
+
           const SizedBox(height: 18),
+
           if (widget.cities.isEmpty)
             Center(
               child: TextButton.icon(
@@ -199,6 +245,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
               ),
             )
+
           else if (visible.isEmpty)
             Center(
               child: Column(
@@ -212,7 +259,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   const SizedBox(height: 12),
                   const Text(
                     'No matching cities',
-                    style: TextStyle(color: Colors.white, fontSize: 18),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                    ),
                   ),
                   TextButton(
                     onPressed: clearFilter,
@@ -224,25 +274,52 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ],
               ),
             )
+
           else ...[
             for (final city in visible)
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: CityCard(
-                  key: ValueKey(city.id),
-                  city: city,
-                  settings: widget.settings,
-                  selected: city.id == widget.selected.id,
-                  onTap: () => openCity(city),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    CityCard(
+                      key: ValueKey(city.id),
+                      city: city,
+                      settings: widget.settings,
+                      selected: city.id == widget.selected.id,
+                      onTap: () => openCity(city),
+                    ),
+
+                    TextButton.icon(
+                      key: ValueKey('edit-${city.id}'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: gold,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () {
+                        FocusScope.of(context).unfocus();
+                        clearFilter();
+                        widget.onEdit(city);
+                      },
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        size: 16,
+                      ),
+                      label: const Text('Edit'),
+                    ),
+                  ],
                 ),
               ),
+
             Wrap(
               spacing: 8,
               runSpacing: 5,
               alignment: WrapAlignment.spaceBetween,
               children: [
                 Text(
-                  visible.length == 1 ? '1 city' : '${visible.length} cities',
+                  visible.length == 1
+                      ? '1 city'
+                      : '${visible.length} cities',
                   style: muted,
                 ),
                 Text(
