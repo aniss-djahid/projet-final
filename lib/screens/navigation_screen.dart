@@ -5,7 +5,9 @@ import '../models/city_book.dart';
 import '../models/city_weather.dart';
 import '../models/weather_settings.dart';
 import '../models/weather_alert.dart';
+
 import '../widgets/edit_favorite.dart';
+import '../services/local_store.dart';
 
 import 'alerts_screen.dart';
 import 'favorites_screen.dart';
@@ -19,7 +21,8 @@ class NavigationScreen extends StatefulWidget {
   const NavigationScreen({super.key});
 
   @override
-  State<NavigationScreen> createState() => _NavigationScreenState();
+  State<NavigationScreen> createState() =>
+      _NavigationScreenState();
 }
 
 class _NavigationScreenState extends State<NavigationScreen> {
@@ -30,8 +33,23 @@ class _NavigationScreenState extends State<NavigationScreen> {
   final alerts = <WeatherAlert>[];
 
   @override
+  void initState() {
+    super.initState();
+
+    LocalStore.restore(book, settings, alerts);
+
+    settings.addListener(save);
+  }
+
+  void save() {
+    LocalStore.save(book, settings, alerts);
+  }
+
+  @override
   void dispose() {
+    settings.removeListener(save);
     settings.dispose();
+
     super.dispose();
   }
 
@@ -48,11 +66,14 @@ class _NavigationScreenState extends State<NavigationScreen> {
       book.selectedId = city.id;
       selectedIndex = 0;
     });
+
+    save();
   }
 
   Future<void> addCity() async {
     final city = await Navigator.push<CityWeather>(
       context,
+
       MaterialPageRoute(
         builder: (_) => SearchScreen(
           book: book,
@@ -67,6 +88,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
       book.add(city);
       book.selectedId = city.id;
     });
+
+    save();
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -91,11 +114,14 @@ class _NavigationScreenState extends State<NavigationScreen> {
         book.rename(city.id, result);
       }
     });
+
+    save();
   }
 
   void forecast() {
     Navigator.push<void>(
       context,
+
       MaterialPageRoute(
         builder: (_) => ForecastScreen(
           city: book.selected,
@@ -112,6 +138,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
     final city = await Navigator.push<CityWeather>(
       context,
+
       MaterialPageRoute(
         builder: (_) => MapScreen(
           cities: book.cities,
@@ -136,7 +163,12 @@ class _NavigationScreenState extends State<NavigationScreen> {
           selectedId: book.selectedId,
           settings: settings,
           alerts: alerts,
-          onChanged: () => setState(() {}),
+
+          onChanged: () {
+            setState(() {});
+
+            save();
+          },
         ),
       ),
     );
@@ -191,13 +223,19 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
                     children: [
                       HomeScreen(
-                        key: ValueKey('home-${book.selected.id}'),
+                        key: ValueKey(
+                          'home-${book.selected.id}',
+                        ),
+
                         settings: settings,
                         city: book.selected,
                         onForecast: forecast,
                         onAlerts: showAlerts,
+
                         activeCount: alerts
-                            .where((a) => book.cities.any(a.matches))
+                            .where(
+                              (a) => book.cities.any(a.matches),
+                            )
                             .length,
                       ),
 

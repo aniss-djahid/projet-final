@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
-import 'screens/navigation_screen.dart';
 
-void main() {
+import 'screens/navigation_screen.dart';
+import 'services/local_store.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await LocalStore.init();
+
   runApp(const MyApp());
 }
 
