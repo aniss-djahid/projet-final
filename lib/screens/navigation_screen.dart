@@ -1,102 +1,115 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
+
+import '../models/weather_settings.dart';
 import 'home_screen.dart';
+import 'settings_screen.dart';
 
 class NavigationScreen extends StatefulWidget {
   const NavigationScreen({super.key});
 
   @override
-  State<NavigationScreen> createState() =>
-      _NavigationScreenState();
+  State<NavigationScreen> createState() => _NavigationScreenState();
 }
 
 class _NavigationScreenState extends State<NavigationScreen> {
-
-  // Index de la page sélectionnée
   int selectedIndex = 0;
+  final settings = WeatherSettings();
+
+  @override
+  void dispose() {
+    settings.dispose();
+    super.dispose();
+  }
+
+  void selectTab(int index) => setState(() => selectedIndex = index);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF19394F),
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, child) {
+        final night =
+            settings.appearance == ThemeMode.dark ||
+            (settings.appearance == ThemeMode.system &&
+                MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+        final base = night ? const Color(0xFF0B1B30) : const Color(0xFF19394F);
+        final top = night ? const Color(0xFF172A49) : const Color(0xFF2C526E);
+        final middle = night
+            ? const Color(0xFF223957)
+            : const Color(0xFF406B84);
 
-      body: IndexedStack(
-        index: selectedIndex,
-
-        children: const [
-
-          // Page 0 : Accueil
-          HomeScreen(),
-
-          // Page 1 : Paramètres temporaires
-          Center(
-            child: Text(
-              'Temperature · °C',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
+        return Scaffold(
+          backgroundColor: base,
+          body: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [top, middle, base],
+              ),
+            ),
+            child: SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: 480,
+                  child: IndexedStack(
+                    sizing: StackFit.expand,
+                    index: selectedIndex,
+                    children: [
+                      HomeScreen(settings: settings),
+                      SettingsScreen(
+                        settings: settings,
+                        onClose: () => selectTab(0),
+                      ),
+                      // Aperçu temporaire de Locations.
+                      Center(
+                        child: Text(
+                          'San Francisco · ${settings.temperature(18)}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-
-          // Page 2 : Favoris temporaires
-          Center(
-            child: Text(
-              'San Francisco · 18°',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
+          bottomNavigationBar: Center(
+            heightFactor: 1,
+            child: SizedBox(
+              width: 480,
+              child: BottomNavigationBar(
+                currentIndex: selectedIndex,
+                onTap: selectTab,
+                type: BottomNavigationBarType.fixed,
+                backgroundColor: base,
+                selectedItemColor: const Color(0xFFFFD298),
+                unselectedItemColor: Colors.white70,
+                elevation: 0,
+                items: const [
+                  BottomNavigationBarItem(
+                    icon: Icon(CupertinoIcons.cloud_sun),
+                    label: 'Today',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(CupertinoIcons.gear),
+                    label: 'Settings',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(CupertinoIcons.placemark),
+                    label: 'Locations',
+                  ),
+                ],
               ),
             ),
           ),
-        ],
-      ),
-
-      bottomNavigationBar: Center(
-        heightFactor: 1,
-
-        child: SizedBox(
-          width: 480,
-
-          child: BottomNavigationBar(
-            currentIndex: selectedIndex,
-
-            onTap: (index) {
-              setState(() {
-                selectedIndex = index;
-              });
-            },
-
-            type: BottomNavigationBarType.fixed,
-
-            backgroundColor: const Color(0xFF19394F),
-
-            selectedItemColor: const Color(0xFFFFD298),
-
-            unselectedItemColor: Colors.white70,
-
-            elevation: 0,
-
-            items: const [
-
-              BottomNavigationBarItem(
-                icon: Icon(CupertinoIcons.cloud_sun),
-                label: 'Today',
-              ),
-
-              BottomNavigationBarItem(
-                icon: Icon(CupertinoIcons.gear),
-                label: 'Settings',
-              ),
-
-              BottomNavigationBarItem(
-                icon: Icon(CupertinoIcons.placemark),
-                label: 'Locations',
-              ),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
