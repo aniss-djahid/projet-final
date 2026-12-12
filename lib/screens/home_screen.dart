@@ -1,14 +1,16 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
+import '../models/city_weather.dart';
 import '../models/weather_settings.dart';
 import '../widgets/hourly_forecast.dart';
 import '../widgets/weather_details.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.settings});
+  const HomeScreen({super.key, required this.settings, required this.city});
 
   final WeatherSettings settings;
+  final CityWeather city;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  settings.useLocation
+                  settings.useLocation && city.id == 'sf'
                       ? 'CURRENT LOCATION · DEMO'
                       : 'SELECTED CITY',
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
@@ -40,37 +42,40 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'San Francisco',
-            style: TextStyle(
+          Text(
+            city.name,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 38,
               fontWeight: FontWeight.w300,
             ),
           ),
           const SizedBox(height: 5),
-          WeatherDetails(settings: settings),
+          WeatherDetails(settings: settings, city: city),
           const SizedBox(height: 36),
-          HourlyForecast(settings: settings),
+          HourlyForecast(settings: settings, city: city),
           const SizedBox(height: 28),
           const Text(
             'In the air',
             style: TextStyle(color: Colors.white, fontSize: 18),
           ),
           const SizedBox(height: 14),
-          // Données de démonstration : 18 km/h et 2,54 mm.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _metric(CupertinoIcons.wind, 'Wind', settings.wind(18)),
+                child: _metric(
+                  CupertinoIcons.wind,
+                  'Wind',
+                  settings.wind(city.wind),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _metric(
                   CupertinoIcons.drop,
                   'Precipitation',
-                  settings.rain(2.54),
+                  settings.rain(city.rain),
                 ),
               ),
             ],

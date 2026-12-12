@@ -1,48 +1,16 @@
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
+import '../models/city_weather.dart';
 import '../models/weather_settings.dart';
+import 'sky_icon.dart';
 
 class HourlyForecast extends StatelessWidget {
-  const HourlyForecast({super.key, required this.settings});
+  const HourlyForecast({super.key, required this.settings, required this.city});
 
   final WeatherSettings settings;
-
-  // Série de démonstration sur 24 heures, de 10 h à 9 h le lendemain.
-  static const temperatures = [
-    18,
-    19,
-    20,
-    21,
-    21,
-    20,
-    20,
-    19,
-    18,
-    17,
-    16,
-    16,
-    15,
-    15,
-    14,
-    14,
-    14,
-    14,
-    14,
-    14,
-    15,
-    16,
-    17,
-    18,
-  ];
-
-  IconData iconFor(int hour) {
-    if (hour < 6 || hour >= 19) return CupertinoIcons.cloud_moon;
-    if (hour >= 11 && hour <= 16) return CupertinoIcons.sun_max;
-    return CupertinoIcons.cloud_sun;
-  }
+  final CityWeather city;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +40,7 @@ class HourlyForecast extends StatelessWidget {
             ),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: temperatures.length,
+              itemCount: city.hourly.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final hour = (10 + index) % 24;
@@ -94,9 +62,9 @@ class HourlyForecast extends StatelessWidget {
                           style: const TextStyle(color: Colors.white70),
                         ),
                       ),
-                      Icon(iconFor(hour), color: Colors.white),
+                      Icon(skyIcon(city.skyAt(index)), color: Colors.white),
                       Text(
-                        settings.temperature(temperatures[index]),
+                        settings.temperature(city.hourly[index]),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,

@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
+import '../models/city_weather.dart';
+import '../models/demo_cities.dart';
 import '../models/weather_settings.dart';
+import 'favorites_screen.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
 
@@ -15,6 +18,7 @@ class NavigationScreen extends StatefulWidget {
 class _NavigationScreenState extends State<NavigationScreen> {
   int selectedIndex = 0;
   final settings = WeatherSettings();
+  CityWeather selectedCity = demoCities.first;
 
   @override
   void dispose() {
@@ -22,7 +26,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
     super.dispose();
   }
 
-  void selectTab(int index) => setState(() => selectedIndex = index);
+  void selectTab(int index) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => selectedIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,20 +65,23 @@ class _NavigationScreenState extends State<NavigationScreen> {
                     sizing: StackFit.expand,
                     index: selectedIndex,
                     children: [
-                      HomeScreen(settings: settings),
+                      HomeScreen(
+                        key: ValueKey('home-${selectedCity.id}'),
+                        settings: settings,
+                        city: selectedCity,
+                      ),
                       SettingsScreen(
                         settings: settings,
                         onClose: () => selectTab(0),
                       ),
-                      // Aperçu temporaire de Locations.
-                      Center(
-                        child: Text(
-                          'San Francisco · ${settings.temperature(18)}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                          ),
-                        ),
+                      FavoritesScreen(
+                        cities: demoCities,
+                        selected: selectedCity,
+                        settings: settings,
+                        onSelect: (city) => setState(() {
+                          selectedCity = city;
+                          selectedIndex = 0;
+                        }),
                       ),
                     ],
                   ),

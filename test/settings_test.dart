@@ -42,7 +42,14 @@ void main() {
     await tap('Appearance');
     await tap('Dark');
     await tap('Locations');
-    expect(find.text('San Francisco · 64°'), findsOneWidget);
+    expect(find.text('San Francisco'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf')),
+        matching: find.text('64°'),
+      ),
+      findsOneWidget,
+    );
     await tap('Today');
     expect(
       find.descendant(

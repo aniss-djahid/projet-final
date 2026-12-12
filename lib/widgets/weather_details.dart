@@ -1,12 +1,14 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
+import '../models/city_weather.dart';
 import '../models/weather_settings.dart';
+import 'sky_icon.dart';
 
 class WeatherDetails extends StatelessWidget {
-  const WeatherDetails({super.key, required this.settings});
+  const WeatherDetails({super.key, required this.settings, required this.city});
 
   final WeatherSettings settings;
+  final CityWeather city;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class WeatherDetails extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    temp(18),
+                    temp(city.temperature),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 100,
@@ -43,12 +45,12 @@ class WeatherDetails extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  'H: ${temp(21)}',
+                  'H: ${temp(city.high)}',
                   style: const TextStyle(color: Colors.white, fontSize: 18),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'L: ${temp(14)}',
+                  'L: ${temp(city.low)}',
                   style: const TextStyle(color: Colors.white70, fontSize: 18),
                 ),
               ],
@@ -61,13 +63,13 @@ class WeatherDetails extends StatelessWidget {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Icon(CupertinoIcons.cloud_sun, color: Colors.white, size: 26),
-            const Text(
-              'Partly cloudy',
-              style: TextStyle(color: Colors.white, fontSize: 18),
+            Icon(skyIcon(city.sky), color: Colors.white, size: 26),
+            Text(
+              city.condition,
+              style: const TextStyle(color: Colors.white, fontSize: 18),
             ),
             Text(
-              'Feels like ${temp(17)}',
+              'Feels like ${temp(city.feelsLike)}',
               style: const TextStyle(color: Colors.white70, fontSize: 14),
             ),
           ],

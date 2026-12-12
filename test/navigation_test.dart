@@ -27,7 +27,14 @@ void main() {
 
     await tester.tap(find.text('Locations'));
     await tester.pumpAndSettle();
-    expect(find.text('San Francisco · 18°'), findsOneWidget);
+    expect(find.text('San Francisco'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sf')),
+        matching: find.text('18°'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Today'));
     await tester.pumpAndSettle();
