@@ -10,6 +10,7 @@ enum CityOrder { saved, alphabetical, warmest, coldest }
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({
     super.key,
+    required this.onAdd,
     required this.cities,
     required this.selected,
     required this.settings,
@@ -17,6 +18,7 @@ class FavoritesScreen extends StatefulWidget {
   });
   final List<CityWeather> cities;
   final CityWeather selected;
+  final VoidCallback onAdd;
   final WeatherSettings settings;
   final ValueChanged<CityWeather> onSelect;
 
@@ -82,6 +84,15 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 style: TextStyle(color: Colors.white, letterSpacing: 1.4),
               ),
               const Spacer(),
+              IconButton(
+                tooltip: 'Add city',
+                icon: const Icon(Icons.add_circle_outline, color: gold),
+                onPressed: () {
+                  FocusScope.of(context).unfocus();
+                  clearFilter();
+                  widget.onAdd();
+                },
+              ),
               PopupMenuButton<CityOrder>(
                 tooltip: 'Sort cities',
                 initialValue: order,
@@ -177,7 +188,18 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             },
           ),
           const SizedBox(height: 18),
-          if (visible.isEmpty)
+          if (widget.cities.isEmpty)
+            Center(
+              child: TextButton.icon(
+                onPressed: widget.onAdd,
+                icon: const Icon(Icons.add, color: gold),
+                label: const Text(
+                  'Add your first city',
+                  style: TextStyle(color: gold),
+                ),
+              ),
+            )
+          else if (visible.isEmpty)
             Center(
               child: Column(
                 children: [

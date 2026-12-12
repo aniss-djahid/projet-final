@@ -1,16 +1,16 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
+import '../models/city_book.dart';
 import '../models/city_weather.dart';
-import '../models/demo_cities.dart';
 import '../models/weather_settings.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
+import 'search_screen.dart';
 import 'settings_screen.dart';
 
 class NavigationScreen extends StatefulWidget {
   const NavigationScreen({super.key});
-
   @override
   State<NavigationScreen> createState() => _NavigationScreenState();
 }
@@ -18,7 +18,7 @@ class NavigationScreen extends StatefulWidget {
 class _NavigationScreenState extends State<NavigationScreen> {
   int selectedIndex = 0;
   final settings = WeatherSettings();
-  CityWeather selectedCity = demoCities.first;
+  final book = CityBook();
 
   @override
   void dispose() {
@@ -31,6 +31,31 @@ class _NavigationScreenState extends State<NavigationScreen> {
     setState(() => selectedIndex = index);
   }
 
+  void selectCity(CityWeather city) {
+    setState(() {
+      book.selectedId = city.id;
+      selectedIndex = 0;
+    });
+  }
+
+  Future<void> addCity() async {
+    final city = await Navigator.push<CityWeather>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SearchScreen(book: book, settings: settings),
+      ),
+    );
+    if (!mounted || city == null) return;
+    setState(() {
+      book.add(city);
+      book.selectedId = city.id;
+    });
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(city.name + ' added to Locations')));
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -40,12 +65,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
             settings.appearance == ThemeMode.dark ||
             (settings.appearance == ThemeMode.system &&
                 MediaQuery.platformBrightnessOf(context) == Brightness.dark);
-        final base = night ? const Color(0xFF0B1B30) : const Color(0xFF19394F);
-        final top = night ? const Color(0xFF172A49) : const Color(0xFF2C526E);
-        final middle = night
-            ? const Color(0xFF223957)
-            : const Color(0xFF406B84);
-
+        final base = night ? const Color(0xff0b1b30) : const Color(0xff19394f);
+        final top = night ? const Color(0xff172a49) : const Color(0xff2c526e);
+        final mid = night ? const Color(0xff223957) : const Color(0xff406b84);
         return Scaffold(
           backgroundColor: base,
           body: DecoratedBox(
@@ -53,7 +75,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [top, middle, base],
+                colors: [top, mid, base],
               ),
             ),
             child: SafeArea(
@@ -66,22 +88,20 @@ class _NavigationScreenState extends State<NavigationScreen> {
                     index: selectedIndex,
                     children: [
                       HomeScreen(
-                        key: ValueKey('home-${selectedCity.id}'),
+                        key: ValueKey('home-' + book.selected.id),
                         settings: settings,
-                        city: selectedCity,
+                        city: book.selected,
                       ),
                       SettingsScreen(
                         settings: settings,
                         onClose: () => selectTab(0),
                       ),
                       FavoritesScreen(
-                        cities: demoCities,
-                        selected: selectedCity,
+                        cities: book.cities,
+                        selected: book.selected,
                         settings: settings,
-                        onSelect: (city) => setState(() {
-                          selectedCity = city;
-                          selectedIndex = 0;
-                        }),
+                        onSelect: selectCity,
+                        onAdd: addCity,
                       ),
                     ],
                   ),
@@ -98,9 +118,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
                 onTap: selectTab,
                 type: BottomNavigationBarType.fixed,
                 backgroundColor: base,
-                selectedItemColor: const Color(0xFFFFD298),
-                unselectedItemColor: Colors.white70,
                 elevation: 0,
+                selectedItemColor: const Color(0xffffd298),
+                unselectedItemColor: Colors.white70,
                 items: const [
                   BottomNavigationBarItem(
                     icon: Icon(CupertinoIcons.cloud_sun),
