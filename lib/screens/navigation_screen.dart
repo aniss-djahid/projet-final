@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import '../models/city_book.dart';
 import '../models/city_weather.dart';
 import '../models/weather_settings.dart';
+import '../models/weather_alert.dart';
 import '../widgets/edit_favorite.dart';
 
+import 'alerts_screen.dart';
 import 'favorites_screen.dart';
 import 'forecast_screen.dart';
 import 'home_screen.dart';
+import 'map_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 
@@ -24,6 +27,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
   final settings = WeatherSettings();
   final book = CityBook();
+  final alerts = <WeatherAlert>[];
 
   @override
   void dispose() {
@@ -79,6 +83,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
     setState(() {
       if (result.isEmpty) {
         book.remove(city.id);
+
+        alerts.removeWhere(
+          (a) => a.cityId == city.id,
+        );
       } else {
         book.rename(city.id, result);
       }
@@ -97,10 +105,48 @@ class _NavigationScreenState extends State<NavigationScreen> {
     );
   }
 
+  Future<void> showMap() async {
+    if (book.cities.isEmpty) return;
+
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    final city = await Navigator.push<CityWeather>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MapScreen(
+          cities: book.cities,
+          selected: book.selected,
+          settings: settings,
+        ),
+      ),
+    );
+
+    if (mounted && city != null) {
+      selectCity(city);
+    }
+  }
+
+  void showAlerts() {
+    Navigator.push<void>(
+      context,
+
+      MaterialPageRoute(
+        builder: (_) => AlertsScreen(
+          cities: book.cities,
+          selectedId: book.selectedId,
+          settings: settings,
+          alerts: alerts,
+          onChanged: () => setState(() {}),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: settings,
+
       builder: (context, child) {
         final night =
             settings.appearance == ThemeMode.dark ||
@@ -122,6 +168,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
         return Scaffold(
           backgroundColor: base,
+
           body: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -130,20 +177,28 @@ class _NavigationScreenState extends State<NavigationScreen> {
                 colors: [top, mid, base],
               ),
             ),
+
             child: SafeArea(
               child: Align(
                 alignment: Alignment.topCenter,
+
                 child: SizedBox(
                   width: 480,
+
                   child: IndexedStack(
                     sizing: StackFit.expand,
                     index: selectedIndex,
+
                     children: [
                       HomeScreen(
                         key: ValueKey('home-${book.selected.id}'),
                         settings: settings,
                         city: book.selected,
                         onForecast: forecast,
+                        onAlerts: showAlerts,
+                        activeCount: alerts
+                            .where((a) => book.cities.any(a.matches))
+                            .length,
                       ),
 
                       SettingsScreen(
@@ -158,6 +213,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
                         onSelect: selectCity,
                         onAdd: addCity,
                         onEdit: editCity,
+                        onMap: showMap,
                       ),
                     ],
                   ),
@@ -168,25 +224,31 @@ class _NavigationScreenState extends State<NavigationScreen> {
 
           bottomNavigationBar: Center(
             heightFactor: 1,
+
             child: SizedBox(
               width: 480,
+
               child: BottomNavigationBar(
                 currentIndex: selectedIndex,
                 onTap: selectTab,
                 type: BottomNavigationBarType.fixed,
                 backgroundColor: base,
                 elevation: 0,
+
                 selectedItemColor: const Color(0xffffd298),
                 unselectedItemColor: Colors.white70,
+
                 items: const [
                   BottomNavigationBarItem(
                     icon: Icon(CupertinoIcons.cloud_sun),
                     label: 'Today',
                   ),
+
                   BottomNavigationBarItem(
                     icon: Icon(CupertinoIcons.gear),
                     label: 'Settings',
                   ),
+
                   BottomNavigationBarItem(
                     icon: Icon(CupertinoIcons.placemark),
                     label: 'Locations',

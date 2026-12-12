@@ -10,40 +10,66 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onForecast,
+    required this.onAlerts,
+    this.activeCount = 0,
     required this.settings,
     required this.city,
   });
 
   final VoidCallback onForecast;
+  final VoidCallback onAlerts;
+  final int activeCount;
   final WeatherSettings settings;
   final CityWeather city;
 
   @override
   Widget build(BuildContext context) {
+    const bell = Icon(
+      Icons.notifications_none_rounded,
+      color: Colors.white,
+    );
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(25),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.blur_on,
                 color: Colors.white,
                 size: 22,
               ),
-              SizedBox(width: 8),
-              Text(
+
+              const SizedBox(width: 8),
+
+              const Text(
                 'AER',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                 ),
               ),
+
+              const Spacer(),
+
+              IconButton(
+                onPressed: onAlerts,
+                tooltip: 'Weather alerts',
+                icon: activeCount == 0
+                    ? bell
+                    : Badge.count(
+                        count: activeCount,
+                        child: bell,
+                      ),
+              ),
             ],
           ),
 
-          const SizedBox(height: 40),
+          const SizedBox(height: 20),
 
           Row(
             children: [
@@ -60,6 +86,7 @@ class HomeScreen extends StatelessWidget {
                   settings.useLocation && city.id == 'sf'
                       ? 'CURRENT LOCATION · DEMO'
                       : 'SELECTED CITY',
+
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -96,14 +123,13 @@ class HomeScreen extends StatelessWidget {
 
           Align(
             alignment: Alignment.centerLeft,
+
             child: TextButton.icon(
               style: TextButton.styleFrom(
                 foregroundColor: const Color(0xffffd298),
               ),
               onPressed: onForecast,
-              icon: const Icon(
-                Icons.calendar_month_outlined,
-              ),
+              icon: const Icon(Icons.calendar_month_outlined),
               label: const Text('7-day forecast'),
             ),
           ),
@@ -122,6 +148,7 @@ class HomeScreen extends StatelessWidget {
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
+
             children: [
               Expanded(
                 child: _metric(
@@ -157,9 +184,12 @@ class HomeScreen extends StatelessWidget {
         color: Colors.white10,
         borderRadius: BorderRadius.circular(16),
       ),
+
       padding: const EdgeInsets.all(14),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
           Icon(
             icon,
