@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/weather_details.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -9,6 +10,7 @@ class HomeScreen extends StatelessWidget {
       body: Container(
         width: double.infinity,
         height: double.infinity,
+
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -19,56 +21,71 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
+
         child: const SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: EdgeInsets.all(25),
+
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'AER',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.blur_on,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+
+                    SizedBox(width: 8),
+
+                    Text(
+                      'AER',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
 
                 SizedBox(height: 40),
 
-                Text(
-                  'CURRENT LOCATION',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.near_me,
+                      color: Colors.white70,
+                      size: 14,
+                    ),
+
+                    SizedBox(width: 5),
+
+                    Text(
+                      'CURRENT LOCATION',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
+
+                SizedBox(height: 8),
 
                 Text(
                   'San Francisco',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 38,
+                    fontWeight: FontWeight.w300,
                   ),
                 ),
 
-                SizedBox(height: 15),
+                SizedBox(height: 5),
 
-                Text(
-                  '18°',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 100,
-                    fontWeight: FontWeight.w200,
-                  ),
-                ),
-
-                Text(
-                  'Partly cloudy',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
-                ),
+                WeatherDetails(),
               ],
             ),
           ),
