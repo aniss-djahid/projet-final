@@ -7,6 +7,7 @@ import '../models/weather_settings.dart';
 import '../widgets/edit_favorite.dart';
 
 import 'favorites_screen.dart';
+import 'forecast_screen.dart';
 import 'home_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
@@ -84,6 +85,18 @@ class _NavigationScreenState extends State<NavigationScreen> {
     });
   }
 
+  void forecast() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ForecastScreen(
+          city: book.selected,
+          settings: settings,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -130,6 +143,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
                         key: ValueKey('home-${book.selected.id}'),
                         settings: settings,
                         city: book.selected,
+                        onForecast: forecast,
                       ),
 
                       SettingsScreen(
