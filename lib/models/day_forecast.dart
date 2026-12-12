@@ -13,10 +13,27 @@ class DayForecast {
   final int high;
   final int low;
   final Sky sky;
-  final int rainChance;
+  final int? rainChance;
 }
 
 List<DayForecast> forecastFor(CityWeather city) {
+  final report = city.report;
+
+  // Prévisions récupérées depuis l'API
+  if (report != null) {
+    return [
+      for (final day in report.days)
+        DayForecast(
+          DateTime.parse(day.date),
+          day.high.round(),
+          day.low.round(),
+          skyFromCode(day.code, true),
+          day.rainChance,
+        ),
+    ];
+  }
+
+  // Prévisions de démonstration
   const changes = [0, 2, 1, -2, -1, 3, 2];
 
   const skies = [
@@ -41,9 +58,7 @@ List<DayForecast> forecastFor(CityWeather city) {
       sky,
       sky == Sky.rain
           ? 85
-          : sky == Sky.clear
-              ? 5
-              : 30,
+          : (sky == Sky.clear ? 5 : 30),
     );
   });
 }
